@@ -1,0 +1,128 @@
+{
+  "name": "UTOPYAAI — Agent 1: Intake (WhatsApp + Instagram)",
+  "description": "Receives inbound WhatsApp (360Dialog) or Instagram DM webhook, normalises the payload, and forwards to the Python pipeline via HTTP.",
+  "flow": [
+    {
+      "id": 1,
+      "module": "gateway:CustomWebHook",
+      "version": 1,
+      "parameters": {
+        "hook": "{{connection.webhookId}}",
+        "maxResults": 1
+      },
+      "metadata": {
+        "designer": { "x": 0, "y": 0 },
+        "restore": { "parameters": { "hook": { "label": "UTOPYAAI Inbound Webhook" } } }
+      }
+    },
+    {
+      "id": 2,
+      "module": "builtin:BasicRouter",
+      "version": 1,
+      "parameters": {},
+      "routes": [
+        {
+          "flow": [
+            {
+              "id": 3,
+              "module": "http:ActionSendData",
+              "version": 3,
+              "parameters": { "handleErrors": true, "useNewZLibDeCompress": true },
+              "mapper": {
+                "url": "{{env.PIPELINE_BASE_URL}}/webhook/whatsapp",
+                "method": "POST",
+                "headers": [
+                  { "name": "Content-Type", "value": "application/json" },
+                  { "name": "X-Source", "value": "make-agent1" }
+                ],
+                "body": "{{toJSON(1.body)}}"
+              },
+              "metadata": { "designer": { "x": 300, "y": -100 }, "restore": {} }
+            }
+          ],
+          "filter": {
+            "name": "WhatsApp route",
+            "conditions": [
+              [
+                {
+                  "a": "{{1.body.messages}}",
+                  "o": "exist",
+                  "b": ""
+                }
+              ],
+              [
+                {
+                  "a": "{{1.body.statuses}}",
+                  "o": "exist",
+                  "b": ""
+                }
+              ]
+            ]
+          }
+        },
+        {
+          "flow": [
+            {
+              "id": 4,
+              "module": "http:ActionSendData",
+              "version": 3,
+              "parameters": { "handleErrors": true, "useNewZLibDeCompress": true },
+              "mapper": {
+                "url": "{{env.PIPELINE_BASE_URL}}/webhook/instagram",
+                "method": "POST",
+                "headers": [
+                  { "name": "Content-Type", "value": "application/json" },
+                  { "name": "X-Source", "value": "make-agent1" }
+                ],
+                "body": "{{toJSON(1.body)}}"
+              },
+              "metadata": { "designer": { "x": 300, "y": 100 }, "restore": {} }
+            }
+          ],
+          "filter": {
+            "name": "Instagram route",
+            "conditions": [
+              [
+                {
+                  "a": "{{1.body.object}}",
+                  "o": "exist",
+                  "b": ""
+                }
+              ]
+            ]
+          }
+        }
+      ],
+      "metadata": { "designer": { "x": 150, "y": 0 } }
+    },
+    {
+      "id": 5,
+      "module": "builtin:BasicAggregator",
+      "version": 1,
+      "parameters": {},
+      "mapper": {
+        "pipeline_response": "{{ifempty(3.data, 4.data)}}",
+        "lead_id": "{{ifempty(3.data.lead_id, 4.data.lead_id)}}",
+        "status": "{{ifempty(3.data.status, 4.data.status)}}"
+      },
+      "metadata": { "designer": { "x": 600, "y": 0 } }
+    }
+  ],
+  "metadata": {
+    "instant": true,
+    "version": 1,
+    "scenario": {
+      "roundtrips": 1,
+      "maxErrors": 3,
+      "autoCommit": true,
+      "autoCommitTriggerLast": true,
+      "sequential": false,
+      "confidential": false,
+      "dataloss": false,
+      "dlq": false,
+      "freshVariables": false
+    },
+    "designer": { "orphans": [] },
+    "zone": "eu2.make.com"
+  }
+}

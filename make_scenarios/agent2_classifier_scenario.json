@@ -1,0 +1,114 @@
+{
+  "name": "UTOPYAAI — Agent 2: Classifier (Claude AI)",
+  "description": "Calls Claude claude-opus-4-7 with structured output to classify lead intent, score 0-100, detect language, and identify service interest. Prompt caching enabled via cache_control on system prompt.",
+  "flow": [
+    {
+      "id": 1,
+      "module": "gateway:CustomWebHook",
+      "version": 1,
+      "parameters": {
+        "hook": "{{connection.webhookId}}",
+        "maxResults": 1
+      },
+      "metadata": {
+        "designer": { "x": 0, "y": 0 },
+        "restore": { "parameters": { "hook": { "label": "UTOPYAAI Classifier Webhook" } } }
+      }
+    },
+    {
+      "id": 2,
+      "module": "http:ActionSendData",
+      "version": 3,
+      "parameters": { "handleErrors": true, "useNewZLibDeCompress": true },
+      "mapper": {
+        "url": "https://api.anthropic.com/v1/messages",
+        "method": "POST",
+        "headers": [
+          { "name": "x-api-key", "value": "{{env.ANTHROPIC_API_KEY}}" },
+          { "name": "anthropic-version", "value": "2023-06-01" },
+          { "name": "content-type", "value": "application/json" },
+          { "name": "anthropic-beta", "value": "prompt-caching-2024-07-31" }
+        ],
+        "body": {
+          "model": "claude-opus-4-7",
+          "max_tokens": 1024,
+          "thinking": { "type": "adaptive" },
+          "output_config": {
+            "effort": "high",
+            "format": {
+              "type": "json_schema",
+              "schema": {
+                "type": "object",
+                "required": ["intent", "score", "language", "language_code", "service_interest", "summary", "recommended_next_step", "key_signals", "confidence", "urgency_detected", "price_sensitive"],
+                "additionalProperties": false,
+                "properties": {
+                  "intent": { "type": "string", "enum": ["ready_to_book", "wants_info", "unqualified"] },
+                  "score": { "type": "integer", "minimum": 0, "maximum": 100 },
+                  "language": { "type": "string" },
+                  "language_code": { "type": "string" },
+                  "service_interest": { "type": "string", "enum": ["dental", "hair", "unknown"] },
+                  "summary": { "type": "string", "maxLength": 150 },
+                  "recommended_next_step": { "type": "string" },
+                  "key_signals": { "type": "array", "items": { "type": "string" } },
+                  "confidence": { "type": "number", "minimum": 0, "maximum": 1 },
+                  "urgency_detected": { "type": "boolean" },
+                  "price_sensitive": { "type": "boolean" }
+                }
+              }
+            }
+          },
+          "system": [
+            {
+              "type": "text",
+              "text": "{{env.CLASSIFIER_SYSTEM_PROMPT}}",
+              "cache_control": { "type": "ephemeral" }
+            }
+          ],
+          "messages": [
+            {
+              "role": "user",
+              "content": "Channel: {{1.body.source}}\nPatient name: {{ifempty(1.body.patient_name, 'Unknown')}}\nTimestamp: {{1.body.received_at}}\n\nMessage:\n{{1.body.message_text}}\n\nClassify this lead now."
+            }
+          ]
+        }
+      },
+      "metadata": { "designer": { "x": 300, "y": 0 } }
+    },
+    {
+      "id": 3,
+      "module": "builtin:SetVariables",
+      "version": 1,
+      "parameters": {},
+      "mapper": {
+        "variables": [
+          { "name": "classification", "value": "{{parseJSON(2.data.content[].text)}}" },
+          { "name": "intent", "value": "{{parseJSON(2.data.content[].text).intent}}" },
+          { "name": "score", "value": "{{parseJSON(2.data.content[].text).score}}" },
+          { "name": "language", "value": "{{parseJSON(2.data.content[].text).language}}" },
+          { "name": "service_interest", "value": "{{parseJSON(2.data.content[].text).service_interest}}" },
+          { "name": "input_tokens", "value": "{{2.data.usage.input_tokens}}" },
+          { "name": "cache_read_tokens", "value": "{{2.data.usage.cache_read_input_tokens}}" },
+          { "name": "output_tokens", "value": "{{2.data.usage.output_tokens}}" }
+        ]
+      },
+      "metadata": { "designer": { "x": 600, "y": 0 } }
+    }
+  ],
+  "metadata": {
+    "instant": true,
+    "version": 1,
+    "scenario": {
+      "roundtrips": 1,
+      "maxErrors": 3,
+      "autoCommit": true,
+      "autoCommitTriggerLast": true,
+      "sequential": true,
+      "confidential": false,
+      "dataloss": false,
+      "dlq": false,
+      "freshVariables": false
+    },
+    "designer": { "orphans": [] },
+    "zone": "eu2.make.com"
+  }
+}

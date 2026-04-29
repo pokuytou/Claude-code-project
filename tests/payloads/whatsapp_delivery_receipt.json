@@ -1,0 +1,17 @@
+{
+  "_comment": "360Dialog delivery status update — should be ACK'd but NOT processed as a lead",
+  "statuses": [
+    {
+      "id": "wamid.HBgNOTcxNTAxMjM0NTY3FQIAERgSMjg0QjJFNDA2QkIyNTI3NDQAA",
+      "recipient_id": "971501234567",
+      "status": "delivered",
+      "timestamp": "1716384010",
+      "conversation": {
+        "id": "conv_abc123",
+        "expiration_timestamp": "1716470400",
+        "origin": { "type": "service" }
+      },
+      "pricing": { "billable": true, "pricing_model": "CBP", "category": "service" }
+    }
+  ]
+}

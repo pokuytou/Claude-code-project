@@ -1,0 +1,23 @@
+{
+  "_comment": "360Dialog inbound — warm lead asking general dental info (wants_info intent)",
+  "messages": [
+    {
+      "from": "905321234567",
+      "id": "wamid.HBgNOTA1MzIxMjM0NTY3FQIAERgSMjQ0QjJFNDA2QkIyNTI3NDQBB",
+      "timestamp": "1716384100",
+      "text": {
+        "body": "Merhaba! Diş beyazlatma hakkında bilgi almak istiyorum. Fiyatlar nasıl? Ne kadar sürer? Ve sonuçlar kalıcı mı?"
+      },
+      "type": "text"
+    }
+  ],
+  "contacts": [
+    {
+      "profile": {
+        "name": "Ayşe Yıldız"
+      },
+      "wa_id": "905321234567"
+    }
+  ],
+  "statuses": []
+}

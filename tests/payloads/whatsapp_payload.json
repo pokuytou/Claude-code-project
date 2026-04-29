@@ -1,0 +1,23 @@
+{
+  "_comment": "360Dialog / WhatsApp Cloud API inbound message payload — hot lead asking about hair transplant pricing",
+  "messages": [
+    {
+      "from": "971501234567",
+      "id": "wamid.HBgNOTcxNTAxMjM0NTY3FQIAERgSMjg0QjJFNDA2QkIyNTI3NDQAA",
+      "timestamp": "1716384000",
+      "text": {
+        "body": "Hi! I'm very interested in hair transplant surgery. I've been researching for months and I'm ready to book a consultation. What are your available dates this week? Also, do you accept credit card payments? I'm coming from London specifically for this."
+      },
+      "type": "text"
+    }
+  ],
+  "contacts": [
+    {
+      "profile": {
+        "name": "James Mitchell"
+      },
+      "wa_id": "971501234567"
+    }
+  ],
+  "statuses": []
+}

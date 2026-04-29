@@ -1,0 +1,23 @@
+{
+  "_comment": "360Dialog inbound — unqualified / spam lead",
+  "messages": [
+    {
+      "from": "971509999999",
+      "id": "wamid.HBgNOTcxNTA5OTk5OTk5FQIAERgSMjQ0QjJFNDA2QkIyNTI3NDQCC",
+      "timestamp": "1716384200",
+      "text": {
+        "body": "Hi are you buying or selling anything? I have goods available."
+      },
+      "type": "text"
+    }
+  ],
+  "contacts": [
+    {
+      "profile": {
+        "name": "Unknown Sender"
+      },
+      "wa_id": "971509999999"
+    }
+  ],
+  "statuses": []
+}

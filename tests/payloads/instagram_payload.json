@@ -1,0 +1,26 @@
+{
+  "_comment": "Instagram Graph API Messenger DM webhook — patient asking about dental implants",
+  "object": "instagram",
+  "entry": [
+    {
+      "id": "17841400123456789",
+      "time": 1716384300,
+      "messaging": [
+        {
+          "sender": {
+            "id": "7654321098765432",
+            "name": "Sarah Al-Rashid"
+          },
+          "recipient": {
+            "id": "17841400123456789"
+          },
+          "timestamp": 1716384300000,
+          "message": {
+            "mid": "m_AbCdEfGhIjKlMnOpQrStUv",
+            "text": "Hello! I saw your Instagram posts about dental implants. I've been missing a tooth for 2 years and finally want to fix it. I live in Dubai. Can I get a consultation? How much does it cost approximately and how long is the procedure?"
+          }
+        }
+      ]
+    }
+  ]
+}
