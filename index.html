@@ -1,0 +1,844 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lumen Capital — What to Buy, When &amp; Why</title>
+<style>
+/* ============================================================
+   LUMEN CAPITAL — light, glassy, bubbly investment dashboard
+   ============================================================ */
+:root{
+  --ink:#1d2433;
+  --ink-soft:#5a6478;
+  --ink-faint:#8a93a6;
+  --bg:#eef3fb;
+  --glass:rgba(255,255,255,.55);
+  --glass-strong:rgba(255,255,255,.78);
+  --stroke:rgba(255,255,255,.85);
+  --green:#0fae7c;
+  --green-soft:#e2f8ef;
+  --red:#e05c6e;
+  --red-soft:#fdeaee;
+  --amber:#e8a23d;
+  --amber-soft:#fdf3e1;
+  --blue:#4f7cf7;
+  --blue-soft:#e8eeff;
+  --violet:#8e6cf2;
+  --radius:26px;
+  --shadow:0 18px 50px -18px rgba(53,80,140,.25);
+  --font:"Segoe UI","Helvetica Neue",Arial,sans-serif;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  font-family:var(--font);
+  color:var(--ink);
+  background:var(--bg);
+  overflow-x:hidden;
+  line-height:1.55;
+}
+::selection{background:rgba(79,124,247,.25)}
+
+/* ---------- animated aurora / bubble backdrop ---------- */
+.backdrop{position:fixed;inset:0;z-index:-2;overflow:hidden;
+  background:
+    radial-gradient(1200px 800px at 85% -10%, #dce9ff 0%, transparent 60%),
+    radial-gradient(1000px 700px at -10% 30%, #e8e1ff 0%, transparent 55%),
+    radial-gradient(900px 700px at 70% 110%, #d8f6ec 0%, transparent 55%),
+    linear-gradient(180deg,#f4f8ff 0%,#eef3fb 100%);
+}
+.blob{position:absolute;border-radius:50%;filter:blur(60px);opacity:.55;
+  animation:drift 26s ease-in-out infinite alternate;}
+.blob.b1{width:560px;height:560px;left:-160px;top:-120px;
+  background:radial-gradient(circle at 35% 35%, #aecbff, #d9c8ff 70%);}
+.blob.b2{width:480px;height:480px;right:-140px;top:24%;
+  background:radial-gradient(circle at 40% 30%, #b6f0dc, #bcd8ff 75%);animation-delay:-7s;}
+.blob.b3{width:520px;height:520px;left:18%;bottom:-200px;
+  background:radial-gradient(circle at 50% 40%, #ffd9e6, #cfd9ff 75%);animation-delay:-14s;}
+@keyframes drift{
+  0%{transform:translate(0,0) scale(1)}
+  50%{transform:translate(60px,-40px) scale(1.08)}
+  100%{transform:translate(-50px,50px) scale(.95)}
+}
+/* tiny rising bubbles */
+.bubbles{position:fixed;inset:0;z-index:-1;pointer-events:none}
+.bubbles span{position:absolute;bottom:-60px;border-radius:50%;
+  background:radial-gradient(circle at 30% 30%, rgba(255,255,255,.95), rgba(255,255,255,.15));
+  box-shadow:inset 0 0 8px rgba(255,255,255,.8), 0 4px 14px rgba(110,140,210,.12);
+  animation:rise linear infinite;}
+@keyframes rise{
+  0%{transform:translateY(0) translateX(0);opacity:0}
+  10%{opacity:.9}
+  90%{opacity:.6}
+  100%{transform:translateY(-115vh) translateX(40px);opacity:0}
+}
+
+/* ---------- scroll-following SVG ribbon ---------- */
+#scrollRibbon{position:fixed;top:0;right:14px;height:100vh;width:120px;z-index:50;pointer-events:none}
+#scrollRibbon path{fill:none;stroke:url(#ribbonGrad);stroke-width:3.5;stroke-linecap:round}
+#ribbonGhost{stroke:rgba(120,140,200,.18)!important}
+#cometCore{filter:drop-shadow(0 0 6px rgba(79,124,247,.9))}
+@media(max-width:900px){#scrollRibbon{display:none}}
+/* top progress bar */
+#progressBar{position:fixed;top:0;left:0;height:4px;width:0%;z-index:60;
+  background:linear-gradient(90deg,#4f7cf7,#8e6cf2,#0fae7c);
+  border-radius:0 4px 4px 0;box-shadow:0 1px 8px rgba(79,124,247,.5)}
+
+/* ---------- nav ---------- */
+nav{position:fixed;top:18px;left:50%;transform:translateX(-50%);z-index:55;
+  display:flex;align-items:center;gap:26px;padding:12px 28px;
+  background:var(--glass-strong);border:1px solid var(--stroke);border-radius:60px;
+  backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);box-shadow:var(--shadow);
+  white-space:nowrap;}
+nav .logo{font-weight:800;font-size:17px;letter-spacing:.4px;
+  background:linear-gradient(90deg,#4f7cf7,#8e6cf2);-webkit-background-clip:text;background-clip:text;color:transparent;}
+nav a{color:var(--ink-soft);text-decoration:none;font-size:13.5px;font-weight:600;transition:color .25s}
+nav a:hover{color:var(--blue)}
+@media(max-width:760px){nav a{display:none}}
+
+/* ---------- layout ---------- */
+.wrap{max-width:1180px;margin:0 auto;padding:0 28px}
+section{padding:90px 0;position:relative}
+
+/* ---------- hero ---------- */
+.hero{min-height:100vh;display:flex;align-items:center;padding-top:120px}
+.hero-grid{display:grid;grid-template-columns:1.15fr .85fr;gap:48px;align-items:center;width:100%}
+@media(max-width:980px){.hero-grid{grid-template-columns:1fr}}
+.kicker{display:inline-flex;align-items:center;gap:8px;padding:7px 16px;border-radius:40px;
+  background:var(--glass-strong);border:1px solid var(--stroke);backdrop-filter:blur(12px);
+  font-size:12.5px;font-weight:700;color:var(--blue);letter-spacing:1.2px;text-transform:uppercase;
+  box-shadow:0 8px 24px -12px rgba(79,124,247,.4)}
+.kicker .dot{width:8px;height:8px;border-radius:50%;background:var(--green);animation:pulse 1.8s infinite}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(15,174,124,.5)}55%{box-shadow:0 0 0 8px rgba(15,174,124,0)}}
+h1{font-size:clamp(40px,5.6vw,68px);line-height:1.07;font-weight:800;margin:22px 0 20px;letter-spacing:-1.5px}
+h1 .grad{background:linear-gradient(92deg,#4f7cf7 10%,#8e6cf2 45%,#0fae7c 95%);
+  -webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p.lead{font-size:18px;color:var(--ink-soft);max-width:560px;margin-bottom:32px}
+.cta-row{display:flex;gap:16px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;gap:10px;padding:15px 30px;border-radius:50px;
+  font-weight:700;font-size:15px;text-decoration:none;transition:transform .3s cubic-bezier(.34,1.56,.64,1),box-shadow .3s;cursor:pointer;border:none}
+.btn-primary{background:linear-gradient(95deg,#4f7cf7,#8e6cf2);color:#fff;
+  box-shadow:0 14px 34px -10px rgba(110,108,242,.55)}
+.btn-primary:hover{transform:translateY(-3px) scale(1.03);box-shadow:0 20px 44px -10px rgba(110,108,242,.65)}
+.btn-ghost{background:var(--glass-strong);color:var(--ink);border:1px solid var(--stroke);backdrop-filter:blur(12px)}
+.btn-ghost:hover{transform:translateY(-3px)}
+/* hero glass chart card */
+.hero-card{position:relative;background:var(--glass);border:1px solid var(--stroke);border-radius:var(--radius);
+  backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px);box-shadow:var(--shadow);
+  padding:26px;animation:floaty 7s ease-in-out infinite}
+@keyframes floaty{0%,100%{transform:translateY(0) rotate(.4deg)}50%{transform:translateY(-16px) rotate(-.5deg)}}
+.hero-card .hc-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.hero-card .hc-head b{font-size:15px}
+.hero-card .hc-head .chg{color:var(--green);font-weight:800;font-size:14px}
+.hero-card svg{width:100%;height:auto;display:block}
+.hc-pills{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
+.hc-pills span{font-size:11px;font-weight:700;padding:5px 12px;border-radius:30px;background:var(--blue-soft);color:var(--blue)}
+.hc-pills span.g{background:var(--green-soft);color:var(--green)}
+.hc-pills span.v{background:#f0e9ff;color:var(--violet)}
+
+/* ---------- ticker tape ---------- */
+.tape{overflow:hidden;border-top:1px solid var(--stroke);border-bottom:1px solid var(--stroke);
+  background:var(--glass);backdrop-filter:blur(14px);padding:14px 0;
+  -webkit-mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);
+  mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent)}
+.tape-track{display:flex;gap:48px;width:max-content;animation:tape 38s linear infinite}
+.tape:hover .tape-track{animation-play-state:paused}
+@keyframes tape{to{transform:translateX(-50%)}}
+.tk{display:flex;align-items:center;gap:10px;font-size:13.5px;font-weight:700;white-space:nowrap}
+.tk small{color:var(--ink-faint);font-weight:600}
+.tk .up{color:var(--green)}.tk .dn{color:var(--red)}
+
+/* ---------- section headers ---------- */
+.sec-head{text-align:center;max-width:720px;margin:0 auto 56px}
+.sec-head .kicker{margin-bottom:16px}
+h2{font-size:clamp(30px,3.6vw,44px);font-weight:800;letter-spacing:-1px;line-height:1.15}
+.sec-head p{color:var(--ink-soft);margin-top:14px;font-size:16.5px}
+
+/* ---------- reveal-on-scroll ---------- */
+.reveal{opacity:0;transform:translateY(46px) scale(.98);transition:opacity .9s cubic-bezier(.2,.7,.3,1),transform .9s cubic-bezier(.2,.7,.3,1)}
+.reveal.in{opacity:1;transform:none}
+.reveal.d1{transition-delay:.08s}.reveal.d2{transition-delay:.16s}.reveal.d3{transition-delay:.24s}
+.reveal.d4{transition-delay:.32s}.reveal.d5{transition-delay:.4s}
+
+/* ---------- pick cards ---------- */
+.picks-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:26px}
+@media(max-width:980px){.picks-grid{grid-template-columns:1fr 1fr}}
+@media(max-width:660px){.picks-grid{grid-template-columns:1fr}}
+.pick{position:relative;background:var(--glass);border:1px solid var(--stroke);border-radius:var(--radius);
+  backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);box-shadow:var(--shadow);
+  padding:26px;overflow:hidden;transition:transform .45s cubic-bezier(.34,1.4,.64,1),box-shadow .45s}
+.pick:hover{transform:translateY(-10px) scale(1.015);box-shadow:0 30px 70px -22px rgba(53,80,140,.38)}
+.pick::before{content:"";position:absolute;top:-60%;left:-60%;width:80%;height:220%;
+  background:linear-gradient(105deg,transparent 40%,rgba(255,255,255,.65) 50%,transparent 60%);
+  transform:rotate(8deg);transition:left .8s ease;pointer-events:none}
+.pick:hover::before{left:130%}
+.pick-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:14px}
+.tkr{display:flex;align-items:center;gap:12px}
+.tkr .ic{width:46px;height:46px;border-radius:15px;display:grid;place-items:center;
+  font-weight:800;font-size:13px;color:#fff;box-shadow:0 8px 18px -6px rgba(53,80,140,.35)}
+.tkr b{font-size:18px;display:block;line-height:1.1}
+.tkr small{color:var(--ink-faint);font-size:12px;font-weight:600}
+.sig{font-size:11px;font-weight:800;letter-spacing:.8px;text-transform:uppercase;
+  padding:6px 13px;border-radius:30px}
+.sig.buy{background:var(--green-soft);color:var(--green)}
+.sig.acc{background:var(--blue-soft);color:var(--blue)}
+.sig.watch{background:var(--amber-soft);color:var(--amber)}
+.pick .spark{margin:6px 0 14px}
+.pick .spark svg{width:100%;height:64px;display:block;overflow:visible}
+.spark path.line{fill:none;stroke-width:2.6;stroke-linecap:round;
+  stroke-dasharray:600;stroke-dashoffset:600;transition:stroke-dashoffset 1.8s ease .25s}
+.in .spark path.line{stroke-dashoffset:0}
+.spark path.area{opacity:0;transition:opacity 1.4s ease .9s}
+.in .spark path.area{opacity:1}
+.metrics{display:grid;grid-template-columns:1fr 1fr 1fr;gap:9px;margin-bottom:16px}
+.metric{background:rgba(255,255,255,.6);border:1px solid rgba(255,255,255,.9);
+  border-radius:14px;padding:9px 10px;text-align:center}
+.metric small{display:block;font-size:10px;color:var(--ink-faint);font-weight:700;
+  text-transform:uppercase;letter-spacing:.5px;margin-bottom:2px}
+.metric b{font-size:13.5px}
+.metric b.good{color:var(--green)}.metric b.warn{color:var(--amber)}
+.why{font-size:13.5px;color:var(--ink-soft);background:rgba(255,255,255,.55);
+  border-left:3px solid var(--blue);border-radius:0 14px 14px 0;padding:11px 14px;margin-bottom:14px}
+.why b{color:var(--ink)}
+.when{display:flex;align-items:center;gap:10px;font-size:13px;font-weight:700}
+.when .wtag{background:linear-gradient(95deg,#4f7cf7,#8e6cf2);color:#fff;border-radius:30px;
+  padding:6px 13px;font-size:11px;letter-spacing:.5px;text-transform:uppercase;flex-shrink:0}
+.when span{color:var(--ink-soft);font-weight:600}
+/* confidence ring */
+.ring{position:relative;width:54px;height:54px;flex-shrink:0}
+.ring svg{transform:rotate(-90deg)}
+.ring circle{fill:none;stroke-width:5}
+.ring .bgc{stroke:rgba(120,140,200,.18)}
+.ring .fgc{stroke-linecap:round;stroke-dasharray:138;stroke-dashoffset:138;transition:stroke-dashoffset 1.6s ease .5s}
+.in .ring .fgc{stroke-dashoffset:var(--off)}
+.ring b{position:absolute;inset:0;display:grid;place-items:center;font-size:12.5px}
+
+/* ---------- big chart (tradingview-ish, but light) ---------- */
+.chart-shell{background:var(--glass);border:1px solid var(--stroke);border-radius:var(--radius);
+  backdrop-filter:blur(22px);box-shadow:var(--shadow);padding:26px;overflow:hidden}
+.chart-toolbar{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:14px;margin-bottom:18px}
+.chart-toolbar .left{display:flex;align-items:center;gap:14px}
+.chart-toolbar h3{font-size:19px;font-weight:800}
+.chart-toolbar .price{font-size:15px;font-weight:800;color:var(--green)}
+.tf{display:flex;gap:6px;background:rgba(255,255,255,.6);border:1px solid var(--stroke);border-radius:40px;padding:5px}
+.tf button{border:none;background:transparent;padding:7px 16px;border-radius:30px;font-weight:700;
+  font-size:12.5px;color:var(--ink-soft);cursor:pointer;transition:all .25s;font-family:var(--font)}
+.tf button.on{background:linear-gradient(95deg,#4f7cf7,#8e6cf2);color:#fff;box-shadow:0 6px 16px -6px rgba(110,108,242,.6)}
+#bigChart{width:100%;height:auto;display:block;cursor:crosshair;border-radius:16px}
+.chart-legend{display:flex;gap:22px;margin-top:14px;flex-wrap:wrap;font-size:12.5px;font-weight:600;color:var(--ink-soft)}
+.chart-legend i{display:inline-block;width:11px;height:11px;border-radius:4px;margin-right:7px;vertical-align:-1px}
+#tooltip{position:fixed;z-index:80;pointer-events:none;opacity:0;transition:opacity .15s;
+  background:var(--glass-strong);border:1px solid var(--stroke);border-radius:14px;
+  backdrop-filter:blur(16px);box-shadow:var(--shadow);padding:10px 14px;font-size:12px;line-height:1.7;min-width:150px}
+#tooltip b{font-size:13px}
+
+/* ---------- heatmap ---------- */
+.heat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+@media(max-width:860px){.heat-grid{grid-template-columns:1fr 1fr}}
+.heat{border-radius:20px;padding:20px;border:1px solid rgba(255,255,255,.8);
+  backdrop-filter:blur(14px);transition:transform .4s cubic-bezier(.34,1.5,.64,1)}
+.heat:hover{transform:scale(1.05) rotate(-.6deg)}
+.heat b{font-size:15px;display:block}
+.heat .pct{font-size:22px;font-weight:800;margin:4px 0 2px}
+.heat small{font-size:12px;color:var(--ink-soft);font-weight:600}
+.heat.hot{background:linear-gradient(140deg,rgba(202,245,228,.85),rgba(255,255,255,.5))}
+.heat.hot .pct{color:var(--green)}
+.heat.warm{background:linear-gradient(140deg,rgba(226,238,255,.9),rgba(255,255,255,.5))}
+.heat.warm .pct{color:var(--blue)}
+.heat.mild{background:linear-gradient(140deg,rgba(253,243,225,.9),rgba(255,255,255,.5))}
+.heat.mild .pct{color:var(--amber)}
+.heat.cold{background:linear-gradient(140deg,rgba(253,234,238,.85),rgba(255,255,255,.5))}
+.heat.cold .pct{color:var(--red)}
+
+/* ---------- timeline (when to invest) ---------- */
+.timeline{position:relative;max-width:860px;margin:0 auto}
+.timeline::before{content:"";position:absolute;left:50%;top:0;bottom:0;width:3px;transform:translateX(-50%);
+  background:linear-gradient(180deg,#4f7cf7,#8e6cf2,#0fae7c);border-radius:3px;opacity:.35}
+.t-item{position:relative;width:50%;padding:0 44px 56px}
+.t-item:nth-child(odd){left:0;text-align:right}
+.t-item:nth-child(even){left:50%;text-align:left}
+.t-item .node{position:absolute;top:6px;width:18px;height:18px;border-radius:50%;
+  background:#fff;border:4px solid var(--blue);box-shadow:0 0 0 6px rgba(79,124,247,.15)}
+.t-item:nth-child(odd) .node{right:-9px}
+.t-item:nth-child(even) .node{left:-9px}
+.t-card{display:inline-block;background:var(--glass);border:1px solid var(--stroke);border-radius:20px;
+  backdrop-filter:blur(18px);box-shadow:var(--shadow);padding:20px 22px;text-align:left;max-width:380px}
+.t-card .tt{font-size:11px;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:var(--violet);margin-bottom:6px}
+.t-card b{font-size:16px;display:block;margin-bottom:6px}
+.t-card p{font-size:13.5px;color:var(--ink-soft)}
+@media(max-width:720px){
+  .timeline::before{left:12px}
+  .t-item{width:100%;left:0!important;text-align:left!important;padding:0 0 44px 44px}
+  .t-item .node{left:3px!important;right:auto!important}
+}
+
+/* ---------- methodology ---------- */
+.meth-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
+@media(max-width:900px){.meth-grid{grid-template-columns:1fr}}
+.meth{background:var(--glass);border:1px solid var(--stroke);border-radius:var(--radius);
+  backdrop-filter:blur(18px);box-shadow:var(--shadow);padding:28px;transition:transform .4s}
+.meth:hover{transform:translateY(-8px)}
+.meth .mi{width:52px;height:52px;border-radius:17px;display:grid;place-items:center;font-size:23px;margin-bottom:16px;
+  background:linear-gradient(135deg,#e8eeff,#f0e9ff);box-shadow:inset 0 0 0 1px rgba(255,255,255,.9)}
+.meth b{font-size:17px;display:block;margin-bottom:8px}
+.meth p{font-size:14px;color:var(--ink-soft)}
+.meth ul{margin:10px 0 0 18px;font-size:13.5px;color:var(--ink-soft)}
+.meth li{margin-bottom:4px}
+
+/* ---------- comparison table ---------- */
+.tbl-shell{background:var(--glass);border:1px solid var(--stroke);border-radius:var(--radius);
+  backdrop-filter:blur(20px);box-shadow:var(--shadow);padding:10px 6px;overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:760px}
+th,td{padding:14px 16px;text-align:left;font-size:13.5px}
+th{font-size:11px;text-transform:uppercase;letter-spacing:.8px;color:var(--ink-faint);font-weight:800;
+  border-bottom:1px solid rgba(120,140,200,.2)}
+tbody tr{transition:background .25s}
+tbody tr:hover{background:rgba(255,255,255,.65)}
+td b.t{font-size:14px}
+.bar{height:7px;border-radius:5px;background:rgba(120,140,200,.16);overflow:hidden;min-width:90px}
+.bar i{display:block;height:100%;border-radius:5px;width:0;
+  background:linear-gradient(90deg,#4f7cf7,#0fae7c);transition:width 1.4s cubic-bezier(.2,.7,.3,1) .3s}
+.in .bar i{width:var(--w)}
+
+/* ---------- footer / disclaimer ---------- */
+.disclaimer{background:var(--glass);border:1px solid var(--stroke);border-radius:var(--radius);
+  backdrop-filter:blur(18px);box-shadow:var(--shadow);padding:30px;text-align:center;max-width:880px;margin:0 auto}
+.disclaimer b{color:var(--amber)}
+.disclaimer p{font-size:13.5px;color:var(--ink-soft);margin-top:8px}
+footer{text-align:center;padding:50px 20px 70px;color:var(--ink-faint);font-size:13px}
+</style>
+</head>
+<body>
+
+<!-- ======== ambient backdrop ======== -->
+<div class="backdrop">
+  <div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div>
+</div>
+<div class="bubbles" id="bubbles"></div>
+<div id="progressBar"></div>
+
+<!-- ======== scroll-following SVG ribbon ======== -->
+<svg id="scrollRibbon" viewBox="0 0 120 1000" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+  <defs>
+    <linearGradient id="ribbonGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#4f7cf7"/><stop offset="50%" stop-color="#8e6cf2"/><stop offset="100%" stop-color="#0fae7c"/>
+    </linearGradient>
+  </defs>
+  <path id="ribbonGhost" d="M60,0 C20,90 100,160 60,250 C20,340 100,410 60,500 C20,590 100,660 60,750 C20,840 100,910 60,1000"/>
+  <path id="ribbonPath" d="M60,0 C20,90 100,160 60,250 C20,340 100,410 60,500 C20,590 100,660 60,750 C20,840 100,910 60,1000"/>
+  <g id="comet">
+    <circle r="14" fill="rgba(79,124,247,.15)"/>
+    <circle r="7" fill="rgba(142,108,242,.35)"/>
+    <circle id="cometCore" r="4" fill="#4f7cf7"/>
+  </g>
+</svg>
+
+<!-- ======== nav ======== -->
+<nav>
+  <span class="logo">◍ Lumen Capital</span>
+  <a href="#picks">Top Picks</a>
+  <a href="#chart">Charts</a>
+  <a href="#sectors">Sectors</a>
+  <a href="#when">When to Buy</a>
+  <a href="#method">Methodology</a>
+</nav>
+
+<!-- ======== hero ======== -->
+<header class="hero">
+  <div class="wrap hero-grid">
+    <div>
+      <span class="kicker"><span class="dot"></span> Research-driven · Proof of concept</span>
+      <h1>Know <span class="grad">what to buy</span>,<br>when — and exactly <span class="grad">why</span>.</h1>
+      <p class="lead">Lumen distills valuation, growth, profitability, balance-sheet strength and momentum
+        into one calm, glassy dashboard. No noise, no dark-room terminals — just ranked conviction,
+        entry timing, and the reasoning behind every call.</p>
+      <div class="cta-row">
+        <a class="btn btn-primary" href="#picks">Explore the picks ↓</a>
+        <a class="btn btn-ghost" href="#method">See the methodology</a>
+      </div>
+    </div>
+    <div class="hero-card">
+      <div class="hc-head"><b>Conviction Index · NVDA</b><span class="chg">▲ +31.4% YTD</span></div>
+      <svg viewBox="0 0 420 190">
+        <defs>
+          <linearGradient id="heroArea" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#4f7cf7" stop-opacity=".30"/>
+            <stop offset="100%" stop-color="#4f7cf7" stop-opacity="0"/>
+          </linearGradient>
+        </defs>
+        <g stroke="rgba(120,140,200,.18)" stroke-width="1">
+          <line x1="0" y1="40" x2="420" y2="40"/><line x1="0" y1="85" x2="420" y2="85"/>
+          <line x1="0" y1="130" x2="420" y2="130"/><line x1="0" y1="175" x2="420" y2="175"/>
+        </g>
+        <path id="heroAreaPath" fill="url(#heroArea)" d=""/>
+        <path id="heroLinePath" fill="none" stroke="#4f7cf7" stroke-width="3" stroke-linecap="round" d=""/>
+        <circle id="heroDot" r="5" fill="#fff" stroke="#4f7cf7" stroke-width="3"/>
+      </svg>
+      <div class="hc-pills">
+        <span>P/E 38.2</span><span class="g">ROE 91%</span><span class="v">Rev +62% YoY</span>
+        <span class="g">FCF margin 49%</span><span>PEG 0.9</span>
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- ======== ticker tape ======== -->
+<div class="tape"><div class="tape-track" id="tapeTrack"></div></div>
+
+<!-- ======== top picks ======== -->
+<section id="picks">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <span class="kicker">Ranked conviction</span>
+      <h2>Top picks — what to buy &amp; why</h2>
+      <p>Each name is scored 0–100 across five factor families. Cards show the signal, the timing,
+        and the thesis in plain language. Illustrative snapshot data for this proof of concept.</p>
+    </div>
+    <div class="picks-grid" id="picksGrid"></div>
+  </div>
+</section>
+
+<!-- ======== big chart ======== -->
+<section id="chart">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <span class="kicker">Price action</span>
+      <h2>Charts — familiar, but friendlier</h2>
+      <p>A TradingView-style candlestick view with crosshair, moving averages and volume —
+        re-imagined in daylight. Hover to inspect any session.</p>
+    </div>
+    <div class="chart-shell reveal">
+      <div class="chart-toolbar">
+        <div class="left"><h3 id="chartTitle">NVDA · NVIDIA Corp.</h3><span class="price" id="chartPrice"></span></div>
+        <div class="tf" id="tfButtons">
+          <button data-n="40">1M</button><button data-n="90" class="on">3M</button>
+          <button data-n="160">6M</button><button data-n="240">1Y</button>
+        </div>
+      </div>
+      <svg id="bigChart" viewBox="0 0 1080 460" preserveAspectRatio="none"></svg>
+      <div class="chart-legend">
+        <span><i style="background:#0fae7c"></i>Bullish candle</span>
+        <span><i style="background:#e05c6e"></i>Bearish candle</span>
+        <span><i style="background:#4f7cf7"></i>MA-20</span>
+        <span><i style="background:#8e6cf2"></i>MA-50</span>
+        <span><i style="background:rgba(120,140,200,.45)"></i>Volume</span>
+      </div>
+    </div>
+  </div>
+</section>
+<div id="tooltip"></div>
+
+<!-- ======== sector heatmap ======== -->
+<section id="sectors">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <span class="kicker">Where the money flows</span>
+      <h2>Sector temperature</h2>
+      <p>Twelve-month relative strength vs. the S&amp;P 500, blended with forward earnings revisions.
+        Hot sectors deserve overweight; cold ones, patience.</p>
+    </div>
+    <div class="heat-grid">
+      <div class="heat hot reveal d1"><b>Semiconductors</b><div class="pct">+24.8%</div><small>AI capex supercycle; overweight</small></div>
+      <div class="heat hot reveal d2"><b>Software / Cloud</b><div class="pct">+16.2%</div><small>Margin inflection on AI tooling</small></div>
+      <div class="heat warm reveal d3"><b>Healthcare</b><div class="pct">+9.4%</div><small>GLP-1 platforms still compounding</small></div>
+      <div class="heat warm reveal d4"><b>Financials</b><div class="pct">+7.1%</div><small>Rate-cut beneficiaries, cheap book</small></div>
+      <div class="heat warm reveal d1"><b>Industrials</b><div class="pct">+5.8%</div><small>Re-shoring &amp; grid build-out</small></div>
+      <div class="heat mild reveal d2"><b>Consumer Staples</b><div class="pct">+2.3%</div><small>Defensive ballast only</small></div>
+      <div class="heat mild reveal d3"><b>Energy</b><div class="pct">+0.9%</div><small>Range-bound crude; hold winners</small></div>
+      <div class="heat cold reveal d4"><b>Real Estate</b><div class="pct">−3.6%</div><small>Office overhang; underweight</small></div>
+    </div>
+  </div>
+</section>
+
+<!-- ======== when to invest ======== -->
+<section id="when">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <span class="kicker">Timing playbook</span>
+      <h2>When to invest</h2>
+      <p>Timing the market badly beats waiting forever. This is the playbook Lumen applies to every
+        conviction name — time <em>in</em> the market first, tactics second.</p>
+    </div>
+    <div class="timeline">
+      <div class="t-item reveal"><span class="node"></span>
+        <div class="t-card"><div class="tt">Now · Core</div><b>Start a core position immediately</b>
+        <p>For Strong Buy names, deploy 40–50% of the intended allocation now. Waiting for a perfect
+        entry historically costs more than mediocre timing on quality compounders.</p></div></div>
+      <div class="t-item reveal"><span class="node"></span>
+        <div class="t-card"><div class="tt">Weekly / Monthly · DCA</div><b>Dollar-cost average the rest</b>
+        <p>Spread the remaining 50–60% over 8–12 weeks. DCA neutralises entry-point regret and
+        smooths volatility around earnings dates.</p></div></div>
+      <div class="t-item reveal"><span class="node"></span>
+        <div class="t-card"><div class="tt">On −8% dips · Tactical</div><b>Accelerate on pullbacks</b>
+        <p>Quality names dip 8–15% several times a year for non-fundamental reasons. Pre-commit
+        to buying those dips — Lumen flags them when valuation drops below the 3-year median.</p></div></div>
+      <div class="t-item reveal"><span class="node"></span>
+        <div class="t-card"><div class="tt">Quarterly · Review</div><b>Re-score every earnings season</b>
+        <p>Theses are living documents. If revenue growth, margins or moat scores break the original
+        case for two consecutive quarters, trim — don't anchor.</p></div></div>
+      <div class="t-item reveal"><span class="node"></span>
+        <div class="t-card"><div class="tt">Always · Risk</div><b>Position sizing beats prediction</b>
+        <p>No single name above 8–10% of the portfolio at cost. Conviction is expressed through
+        rank and weight, never through concentration risk.</p></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ======== methodology ======== -->
+<section id="method">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <span class="kicker">Under the hood</span>
+      <h2>How the score is built</h2>
+      <p>Every ticker gets a 0–100 Lumen Score from five factor families, weighted by what has
+        actually predicted long-horizon returns.</p>
+    </div>
+    <div class="meth-grid">
+      <div class="meth reveal d1"><div class="mi">📈</div><b>Growth · 25%</b>
+        <p>Durable top-line and earnings expansion.</p>
+        <ul><li>Revenue CAGR (3y) &amp; YoY</li><li>EPS growth &amp; revisions</li><li>TAM expansion runway</li></ul></div>
+      <div class="meth reveal d2"><div class="mi">💎</div><b>Quality · 25%</b>
+        <p>Businesses that convert sales into cash.</p>
+        <ul><li>ROE / ROIC vs. cost of capital</li><li>Gross &amp; FCF margins</li><li>Moat: pricing power, switching costs</li></ul></div>
+      <div class="meth reveal d3"><div class="mi">⚖️</div><b>Valuation · 20%</b>
+        <p>Pay fair prices, not fashionable ones.</p>
+        <ul><li>Forward P/E vs. 5-year range</li><li>PEG &amp; EV/FCF</li><li>Reverse-DCF implied growth</li></ul></div>
+      <div class="meth reveal d4"><div class="mi">🛡️</div><b>Balance Sheet · 15%</b>
+        <p>Survive first, compound second.</p>
+        <ul><li>Net debt / EBITDA</li><li>Interest coverage</li><li>Share count trajectory</li></ul></div>
+      <div class="meth reveal d5"><div class="mi">🌊</div><b>Momentum · 15%</b>
+        <p>Respect the tape — gently.</p>
+        <ul><li>6/12-month relative strength</li><li>Distance from 200-day MA</li><li>Earnings surprise streak</li></ul></div>
+      <div class="meth reveal d5"><div class="mi">🫧</div><b>Output · Lumen Score</b>
+        <p>The blend becomes one number and one sentence: <b>what to buy, when, and why.</b></p>
+        <ul><li>80+ → Strong Buy</li><li>65–79 → Accumulate</li><li>50–64 → Watchlist</li></ul></div>
+    </div>
+  </div>
+</section>
+
+<!-- ======== comparison table ======== -->
+<section id="compare">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <span class="kicker">Side by side</span>
+      <h2>Conviction leaderboard</h2>
+    </div>
+    <div class="tbl-shell reveal" id="tblShell">
+      <table>
+        <thead><tr>
+          <th>Rank</th><th>Company</th><th>Signal</th><th>Fwd P/E</th><th>Rev growth</th>
+          <th>ROE</th><th>FCF margin</th><th>Lumen Score</th>
+        </tr></thead>
+        <tbody id="tblBody"></tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- ======== disclaimer ======== -->
+<section style="padding-top:20px">
+  <div class="wrap">
+    <div class="disclaimer reveal">
+      <b>⚠ Proof of concept — not financial advice.</b>
+      <p>All figures on this page are an illustrative research snapshot assembled for a design
+      prototype. They are not live market data and may be outdated or simplified. Nothing here is a
+      recommendation to buy or sell any security. Do your own research and consider speaking to a
+      licensed advisor before investing.</p>
+    </div>
+  </div>
+</section>
+
+<footer>◍ Lumen Capital — a glassy investing-research concept · Built as a static, dependency-free prototype</footer>
+
+<script>
+/* ============================================================
+   DATA — illustrative research snapshot for the POC
+   ============================================================ */
+const PICKS=[
+ {tkr:"NVDA",name:"NVIDIA Corp.",sector:"Semiconductors",sig:"buy",sigTxt:"Strong Buy",score:92,
+  color:"linear-gradient(135deg,#0fae7c,#4f7cf7)",
+  m:[["Fwd P/E","31.8",""],["PEG","0.9","good"],["ROE","91%","good"],["Rev YoY","+62%","good"],["FCF mgn","49%","good"],["Net debt","−$26B","good"]],
+  why:"<b>Why:</b> The de-facto monopoly on AI training compute. CUDA lock-in, 75%+ gross margins, and a data-center order book that still exceeds supply. PEG under 1 means the growth is not fully paid for.",
+  when:"Core now · DCA 8 wks · add on −10% dips",
+  trend:[28,30,29,33,36,35,40,44,42,49,55,53,60,66,64,72]},
+ {tkr:"MSFT",name:"Microsoft",sector:"Software / Cloud",sig:"buy",sigTxt:"Strong Buy",score:88,
+  color:"linear-gradient(135deg,#4f7cf7,#8e6cf2)",
+  m:[["Fwd P/E","29.4",""],["PEG","1.8",""],["ROE","38%","good"],["Rev YoY","+15%","good"],["FCF mgn","30%","good"],["NetDbt/EBITDA","0.2x","good"]],
+  why:"<b>Why:</b> The safest AI toll-road. Azure re-accelerating, Copilot monetises an installed base of 400M+ Office seats, and the balance sheet is a fortress. A rare 'sleep-well' compounder.",
+  when:"Core now · DCA 12 wks · all-weather hold",
+  trend:[40,42,41,44,46,45,48,47,50,53,52,55,58,57,60,63]},
+ {tkr:"ASML",name:"ASML Holding",sector:"Semi Equipment",sig:"acc",sigTxt:"Accumulate",score:81,
+  color:"linear-gradient(135deg,#8e6cf2,#e05c9e)",
+  m:[["Fwd P/E","30.1",""],["PEG","1.2","good"],["ROE","41%","good"],["Rev YoY","+18%","good"],["FCF mgn","27%","good"],["Backlog","€36B","good"]],
+  why:"<b>Why:</b> A literal monopoly on EUV lithography — every leading-edge AI chip passes through its machines. Cyclical order timing creates entries; the decade-long demand curve does not change.",
+  when:"Build on weakness · prefer dips below 5-yr median P/E",
+  trend:[50,53,49,55,52,58,54,60,57,55,61,59,64,62,67,70]},
+ {tkr:"LLY",name:"Eli Lilly",sector:"Healthcare",sig:"acc",sigTxt:"Accumulate",score:79,
+  color:"linear-gradient(135deg,#0fae7c,#7cd4a8)",
+  m:[["Fwd P/E","34.6",""],["PEG","1.1","good"],["ROE","59%","good"],["Rev YoY","+36%","good"],["FCF mgn","22%",""],["Pipeline","Deep","good"]],
+  why:"<b>Why:</b> GLP-1 franchise (Mounjaro/Zepbound) is the biggest drug platform in history, with oral candidates extending the runway. Premium multiple, but earned by 30%+ growth.",
+  when:"DCA only — valuation rich · add aggressively on trial-noise dips",
+  trend:[44,46,48,47,51,54,53,57,60,58,63,66,64,69,72,75]},
+ {tkr:"V",name:"Visa Inc.",sector:"Financials",sig:"acc",sigTxt:"Accumulate",score:76,
+  color:"linear-gradient(135deg,#4f7cf7,#74b9f7)",
+  m:[["Fwd P/E","26.2",""],["PEG","1.6",""],["ROE","51%","good"],["Rev YoY","+10%",""],["FCF mgn","60%","good"],["Op mgn","67%","good"]],
+  why:"<b>Why:</b> A 60% FCF-margin toll booth on global consumption. Cross-border volumes compound, capex is trivial, and buybacks shrink the float every quarter. Boring, beautiful.",
+  when:"Core now · re-load whenever fwd P/E < 25",
+  trend:[52,53,52,54,56,55,57,58,57,59,61,60,62,63,65,66]},
+ {tkr:"AMZN",name:"Amazon",sector:"Consumer / Cloud",sig:"watch",sigTxt:"Watchlist",score:68,
+  color:"linear-gradient(135deg,#e8a23d,#e05c6e)",
+  m:[["Fwd P/E","33.0",""],["PEG","1.4",""],["ROE","24%",""],["Rev YoY","+12%",""],["FCF mgn","8%","warn"],["AWS gr.","+19%","good"]],
+  why:"<b>Why watch:</b> AWS margins are inflecting and retail logistics costs finally bend down — but heavy AI capex suppresses near-term FCF. Wants one more confirming quarter before upgrade.",
+  when:"Wait for FCF margin > 10% or a −15% drawdown",
+  trend:[48,50,47,52,49,53,51,55,52,56,54,57,55,59,57,60]},
+];
+
+const TAPE=[["NVDA","+2.41%",1],["MSFT","+0.87%",1],["ASML","+1.62%",1],["LLY","−0.34%",0],
+ ["V","+0.52%",1],["AMZN","+1.13%",1],["AAPL","−0.21%",0],["GOOGL","+0.95%",1],
+ ["TSM","+1.88%",1],["COST","+0.44%",1],["NVO","−0.72%",0],["META","+1.27%",1],
+ ["S&P 500","+0.61%",1],["NASDAQ","+0.92%",1],["VIX","−3.1%",0]];
+
+/* ============================================================
+   ticker tape (doubled for seamless loop)
+   ============================================================ */
+const tapeEl=document.getElementById("tapeTrack");
+tapeEl.innerHTML=[...TAPE,...TAPE].map(([t,c,up])=>
+ `<span class="tk"><small>${t}</small><span class="${up?"up":"dn"}">${c} ${up?"▲":"▼"}</span></span>`).join("");
+
+/* ============================================================
+   sparkline builder
+   ============================================================ */
+function sparkPath(data,w,h,pad=4){
+  const min=Math.min(...data),max=Math.max(...data);
+  const X=i=>pad+i*(w-2*pad)/(data.length-1);
+  const Y=v=>h-pad-((v-min)/(max-min||1))*(h-2*pad);
+  let d=`M${X(0)},${Y(data[0])}`;
+  for(let i=1;i<data.length;i++){
+    const x0=X(i-1),x1=X(i),mx=(x0+x1)/2;
+    d+=` C${mx},${Y(data[i-1])} ${mx},${Y(data[i])} ${x1},${Y(data[i])}`;
+  }
+  return{d,last:{x:X(data.length-1),y:Y(data[data.length-1])}};
+}
+
+/* ============================================================
+   pick cards
+   ============================================================ */
+const ringColor={buy:"#0fae7c",acc:"#4f7cf7",watch:"#e8a23d"};
+document.getElementById("picksGrid").innerHTML=PICKS.map((p,i)=>{
+  const s=sparkPath(p.trend,320,64);
+  const lineCol=p.sig==="watch"?"#e8a23d":(p.sig==="acc"?"#4f7cf7":"#0fae7c");
+  const off=138-(138*p.score/100);
+  return`<article class="pick reveal d${(i%3)+1}">
+    <div class="pick-top">
+      <div class="tkr"><div class="ic" style="background:${p.color}">${p.tkr}</div>
+        <div><b>${p.name}</b><small>${p.sector}</small></div></div>
+      <div style="display:flex;flex-direction:column;align-items:flex-end;gap:8px">
+        <span class="sig ${p.sig}">${p.sigTxt}</span>
+        <div class="ring" style="--off:${off}">
+          <svg width="54" height="54"><circle class="bgc" cx="27" cy="27" r="22"/>
+          <circle class="fgc" cx="27" cy="27" r="22" stroke="${ringColor[p.sig]}"/></svg><b>${p.score}</b>
+        </div>
+      </div>
+    </div>
+    <div class="spark"><svg viewBox="0 0 320 64">
+      <path class="area" d="${s.d} L${s.last.x},64 L4,64 Z" fill="${lineCol}" opacity=".12"/>
+      <path class="line" d="${s.d}" stroke="${lineCol}"/>
+      <circle cx="${s.last.x}" cy="${s.last.y}" r="4" fill="#fff" stroke="${lineCol}" stroke-width="2.5"/>
+    </svg></div>
+    <div class="metrics">${p.m.map(([k,v,c])=>`<div class="metric"><small>${k}</small><b class="${c}">${v}</b></div>`).join("")}</div>
+    <div class="why">${p.why}</div>
+    <div class="when"><span class="wtag">When</span><span>${p.when}</span></div>
+  </article>`;
+}).join("");
+
+/* ============================================================
+   leaderboard table
+   ============================================================ */
+document.getElementById("tblBody").innerHTML=PICKS.map((p,i)=>{
+  const rev=p.m[3][1],roe=p.m[2][1],fcf=p.m[4][1],pe=p.m[0][1];
+  return`<tr><td><b>#${i+1}</b></td>
+    <td><b class="t">${p.tkr}</b> &nbsp;<span style="color:var(--ink-faint)">${p.name}</span></td>
+    <td><span class="sig ${p.sig}">${p.sigTxt}</span></td>
+    <td>${pe}</td><td>${rev}</td><td>${roe}</td><td>${fcf}</td>
+    <td><div style="display:flex;align-items:center;gap:10px"><b>${p.score}</b>
+      <div class="bar" style="flex:1"><i style="--w:${p.score}%"></i></div></div></td></tr>`;
+}).join("");
+
+/* ============================================================
+   hero chart line
+   ============================================================ */
+(function(){
+  const data=[60,64,62,70,76,72,84,92,88,100,112,106,122,134,128,148,158,152,170,182];
+  const s=sparkPath(data.map(v=>200-v),420,180,8);
+  document.getElementById("heroLinePath").setAttribute("d",s.d);
+  document.getElementById("heroAreaPath").setAttribute("d",`${s.d} L${s.last.x},190 L8,190 Z`);
+  const dot=document.getElementById("heroDot");
+  dot.setAttribute("cx",s.last.x);dot.setAttribute("cy",s.last.y);
+  const line=document.getElementById("heroLinePath");
+  const len=line.getTotalLength();
+  line.style.strokeDasharray=len;line.style.strokeDashoffset=len;
+  line.style.transition="stroke-dashoffset 2.4s cubic-bezier(.2,.7,.3,1) .4s";
+  requestAnimationFrame(()=>requestAnimationFrame(()=>line.style.strokeDashoffset=0));
+})();
+
+/* ============================================================
+   big candlestick chart with crosshair + tooltip
+   ============================================================ */
+const chart=document.getElementById("bigChart");
+const tooltip=document.getElementById("tooltip");
+const CW=1080,CH=460,PADL=14,PADR=64,PADT=18,VOLH=70,PADB=26;
+let candles=[];
+
+function genCandles(n){
+  // deterministic pseudo-random walk so the chart is stable across loads
+  let seed=42,price=88;
+  const rnd=()=>{seed=(seed*16807)%2147483647;return seed/2147483647;};
+  const out=[];
+  for(let i=0;i<n;i++){
+    const drift=0.35,vol=2.6;
+    const open=price;
+    const close=Math.max(20,open+drift+(rnd()-0.48)*vol);
+    const hi=Math.max(open,close)+rnd()*1.6;
+    const lo=Math.min(open,close)-rnd()*1.6;
+    out.push({open,close,hi,lo,vol:0.4+rnd()});
+    price=close;
+  }
+  return out;
+}
+function ma(arr,n){return arr.map((_,i)=>i<n-1?null:
+  arr.slice(i-n+1,i+1).reduce((s,c)=>s+c.close,0)/n);}
+
+function drawChart(n){
+  candles=genCandles(n);
+  const lo=Math.min(...candles.map(c=>c.lo)),hi=Math.max(...candles.map(c=>c.hi));
+  const plotH=CH-PADT-VOLH-PADB;
+  const X=i=>PADL+i*(CW-PADL-PADR)/(n-1);
+  const Y=v=>PADT+(1-(v-lo)/(hi-lo))*plotH;
+  const cw=Math.max(2,(CW-PADL-PADR)/n*0.62);
+  let html="";
+  // horizontal grid + right axis labels
+  for(let g=0;g<=5;g++){
+    const v=lo+(hi-lo)*g/5,y=Y(v);
+    html+=`<line x1="${PADL}" y1="${y}" x2="${CW-PADR+6}" y2="${y}" stroke="rgba(120,140,200,.16)"/>`;
+    html+=`<text x="${CW-PADR+12}" y="${y+4}" font-size="11" fill="#8a93a6" font-weight="600">$${v.toFixed(0)}</text>`;
+  }
+  // volume
+  const volMax=Math.max(...candles.map(c=>c.vol));
+  candles.forEach((c,i)=>{
+    const h=(c.vol/volMax)*VOLH*0.85;
+    html+=`<rect x="${X(i)-cw/2}" y="${CH-PADB-h}" width="${cw}" height="${h}" rx="2"
+      fill="${c.close>=c.open?"rgba(15,174,124,.28)":"rgba(224,92,110,.28)"}"/>`;
+  });
+  // candles
+  candles.forEach((c,i)=>{
+    const up=c.close>=c.open,col=up?"#0fae7c":"#e05c6e";
+    const yO=Y(c.open),yC=Y(c.close);
+    html+=`<line x1="${X(i)}" y1="${Y(c.hi)}" x2="${X(i)}" y2="${Y(c.lo)}" stroke="${col}" stroke-width="1.4"/>`;
+    html+=`<rect x="${X(i)-cw/2}" y="${Math.min(yO,yC)}" width="${cw}" height="${Math.max(2,Math.abs(yO-yC))}" rx="2" fill="${col}"/>`;
+  });
+  // moving averages
+  [[20,"#4f7cf7"],[50,"#8e6cf2"]].forEach(([p,col])=>{
+    const m=ma(candles,p);let d="",started=false;
+    m.forEach((v,i)=>{if(v==null)return;d+=`${started?"L":"M"}${X(i)},${Y(v)} `;started=true;});
+    if(d)html+=`<path d="${d}" fill="none" stroke="${col}" stroke-width="2.2" stroke-linejoin="round" opacity=".9"/>`;
+  });
+  // crosshair group (populated on hover)
+  html+=`<g id="xhair" style="display:none">
+    <line id="xhV" y1="${PADT}" y2="${CH-PADB}" stroke="rgba(80,100,160,.45)" stroke-dasharray="4 4"/>
+    <line id="xhH" x1="${PADL}" x2="${CW-PADR+6}" stroke="rgba(80,100,160,.45)" stroke-dasharray="4 4"/>
+    <circle id="xhDot" r="4.5" fill="#fff" stroke="#4f7cf7" stroke-width="2.5"/></g>`;
+  chart.innerHTML=html;
+  const last=candles[n-1],prev=candles[n-2];
+  const chg=((last.close-prev.close)/prev.close*100);
+  document.getElementById("chartPrice").textContent=
+    `$${last.close.toFixed(2)}  ${chg>=0?"▲":"▼"} ${Math.abs(chg).toFixed(2)}%`;
+  document.getElementById("chartPrice").style.color=chg>=0?"var(--green)":"var(--red)";
+  chart._geo={n,X,Y,lo,hi};
+}
+drawChart(90);
+
+document.getElementById("tfButtons").addEventListener("click",e=>{
+  const b=e.target.closest("button");if(!b)return;
+  document.querySelectorAll("#tfButtons button").forEach(x=>x.classList.remove("on"));
+  b.classList.add("on");drawChart(+b.dataset.n);
+});
+
+chart.addEventListener("mousemove",e=>{
+  const r=chart.getBoundingClientRect(),g=chart._geo;
+  const px=(e.clientX-r.left)/r.width*CW,py=(e.clientY-r.top)/r.height*CH;
+  const i=Math.max(0,Math.min(g.n-1,Math.round((px-PADL)/((CW-PADL-PADR)/(g.n-1)))));
+  const c=candles[i],x=g.X(i);
+  const xh=document.getElementById("xhair");
+  xh.style.display="block";
+  const v=document.getElementById("xhV");v.setAttribute("x1",x);v.setAttribute("x2",x);
+  const hl=document.getElementById("xhH");hl.setAttribute("y1",py);hl.setAttribute("y2",py);
+  const dot=document.getElementById("xhDot");dot.setAttribute("cx",x);dot.setAttribute("cy",g.Y(c.close));
+  const up=c.close>=c.open;
+  tooltip.style.opacity=1;
+  tooltip.style.left=Math.min(window.innerWidth-190,e.clientX+18)+"px";
+  tooltip.style.top=(e.clientY-20)+"px";
+  tooltip.innerHTML=`<b>Session ${i+1}</b><br>
+    O <b>$${c.open.toFixed(2)}</b> · C <b style="color:${up?"var(--green)":"var(--red)"}">$${c.close.toFixed(2)}</b><br>
+    H $${c.hi.toFixed(2)} · L $${c.lo.toFixed(2)}<br>
+    Vol ${(c.vol*10).toFixed(1)}M`;
+});
+chart.addEventListener("mouseleave",()=>{
+  tooltip.style.opacity=0;
+  const xh=document.getElementById("xhair");if(xh)xh.style.display="none";
+});
+
+/* ============================================================
+   rising bubbles
+   ============================================================ */
+(function(){
+  const host=document.getElementById("bubbles");
+  for(let i=0;i<22;i++){
+    const s=document.createElement("span");
+    const size=6+Math.random()*26;
+    s.style.width=s.style.height=size+"px";
+    s.style.left=Math.random()*100+"vw";
+    s.style.animationDuration=(14+Math.random()*22)+"s";
+    s.style.animationDelay=(-Math.random()*30)+"s";
+    host.appendChild(s);
+  }
+})();
+
+/* ============================================================
+   scroll ribbon: path draws + comet follows scroll progress
+   ============================================================ */
+(function(){
+  const path=document.getElementById("ribbonPath");
+  const comet=document.getElementById("comet");
+  const bar=document.getElementById("progressBar");
+  const len=path.getTotalLength();
+  path.style.strokeDasharray=len;
+  path.style.strokeDashoffset=len;
+  let target=0,current=0;
+  function onScroll(){
+    const max=document.documentElement.scrollHeight-window.innerHeight;
+    target=max>0?window.scrollY/max:0;
+  }
+  function tick(){
+    current+=(target-current)*0.08;           // springy easing
+    const p=Math.max(0,Math.min(1,current));
+    path.style.strokeDashoffset=len*(1-p);
+    const pt=path.getPointAtLength(len*p);
+    comet.setAttribute("transform",`translate(${pt.x},${pt.y})`);
+    bar.style.width=(p*100)+"%";
+    requestAnimationFrame(tick);
+  }
+  window.addEventListener("scroll",onScroll,{passive:true});
+  onScroll();tick();
+})();
+
+/* ============================================================
+   reveal on scroll
+   ============================================================ */
+const io=new IntersectionObserver(entries=>{
+  entries.forEach(en=>{if(en.isIntersecting){en.target.classList.add("in");io.unobserve(en.target);}});
+},{threshold:0.12});
+document.querySelectorAll(".reveal").forEach(el=>io.observe(el));
+</script>
+</body>
+</html>
