@@ -670,7 +670,7 @@ document.getElementById("tblBody").innerHTML=PICKS.map((p,i)=>{
    ============================================================ */
 (function(){
   const data=[60,64,62,70,76,72,84,92,88,100,112,106,122,134,128,148,158,152,170,182];
-  const s=sparkPath(data.map(v=>200-v),420,180,8);
+  const s=sparkPath(data,420,180,8);
   document.getElementById("heroLinePath").setAttribute("d",s.d);
   document.getElementById("heroAreaPath").setAttribute("d",`${s.d} L${s.last.x},190 L8,190 Z`);
   const dot=document.getElementById("heroDot");
